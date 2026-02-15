@@ -28,7 +28,8 @@
 		"test:esm": "npm run build && tap test-esm/",
 		"test:debug": "tap --only --timeout=0",
 		"test:coverage": "tap --coverage-report=lcovonly --coverage-report=text",
-		"test:local": "TEST_LOCAL=true tap"
+		"test:local": "TEST_LOCAL=true tap",
+		"bench": "npm run build && npx ts-node bench/index.ts"
 	},
 	"repository": {
 		"type": "git",
@@ -53,7 +54,8 @@
 		"after": "./test/scripts/executors/teardown.js",
 		"exclude": [
 			"test/helpers/**/*",
-			"test/scripts/**/*"
+			"test/scripts/**/*",
+			"bench/**/*"
 		]
 	},
 	"dependencies": {
@@ -74,6 +76,7 @@
 		"semantic-release": "^25.0.3",
 		"tap": "^21.1.0",
 		"testcontainers": "^11.11.0",
+		"tinybench": "^6.0.0",
 		"ts-node": "^10.9.2",
 		"typescript": "^5.8.2"
 	}
