@@ -1,0 +1,12 @@
+src/
+test/
+test-esm/
+.idea/
+.github/
+.tap/
+.gitignore
+.npmignore
+.nvmrc
+.releaserc
+biome.json
+tsconfig.json
