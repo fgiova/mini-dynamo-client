@@ -37,6 +37,7 @@ export class MiniDynamoClient {
 	private readonly signer: Signer;
 	private readonly region: string;
 	private readonly endpoint: string;
+	private readonly host: string;
 	private defaultDestroySigner = true;
 
 	constructor(
@@ -47,6 +48,7 @@ export class MiniDynamoClient {
 	) {
 		this.region = region;
 		this.endpoint = endpoint ?? `https://dynamodb.${region}.amazonaws.com`;
+		this.host = new URL(this.endpoint).host;
 		const globalDispatcher = getGlobalDispatcher();
 		this.pool =
 			globalDispatcher instanceof MockAgent
@@ -76,7 +78,6 @@ export class MiniDynamoClient {
 		JSONResponse = true,
 	) {
 		const requestBody = JSON.stringify(body);
-		const url = new URL(this.endpoint);
 
 		const requestData: HttpRequest = await this.signer.request(
 			{
@@ -84,7 +85,7 @@ export class MiniDynamoClient {
 				path: "/",
 				headers: {
 					"X-Amz-Target": `DynamoDB_20120810.${target}`,
-					Host: url.host,
+					Host: this.host,
 				},
 				body: requestBody,
 			},
@@ -107,11 +108,7 @@ export class MiniDynamoClient {
 			let message = await response.body.text();
 			try {
 				const parsedBody = JSON.parse(message);
-				if (parsedBody.message) {
-					message = parsedBody.message;
-				} else if (parsedBody.Message) {
-					message = parsedBody.Message;
-				}
+				message = parsedBody.message ?? parsedBody.Message ?? message;
 				// biome-ignore lint/correctness/noUnusedVariables: must be an empty catch
 			} catch (e) {
 				// do nothing
@@ -120,7 +117,12 @@ export class MiniDynamoClient {
 		}
 
 		if (JSONResponse) {
-			return (await response.body.json()) as R;
+			try {
+				return (await response.body.json()) as R;
+			} catch (e) {
+				await response.body.dump().catch(() => {});
+				throw e;
+			}
 		}
 		await response.body.dump();
 		return true as R;

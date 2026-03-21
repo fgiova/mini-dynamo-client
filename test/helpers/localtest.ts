@@ -8,6 +8,7 @@ import { teardown } from "tap";
 const defaultExport = () => {
 	require("dotenv").config({
 		path: ".env.dev",
+		quiet: true,
 	});
 	if (!process.env.TEST_LOCAL) {
 		const jsonString = fs.readFileSync(

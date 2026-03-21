@@ -169,6 +169,60 @@ test("MiniDynamoClient Errors", async (t) => {
 		);
 	});
 
+	t.test("error with JSON response without message or Message fields", async (t) => {
+		const { mockPool, client } = t.context;
+
+		mockPool
+			.intercept({
+				path: "/",
+				method: "POST",
+				headers: {
+					"x-amz-target": "DynamoDB_20120810.GetItem",
+				},
+			})
+			.reply(
+				400,
+				{
+					__type: "com.amazonaws.dynamodb.v20120810#SomeError",
+					detail: "no message field here",
+				},
+				{
+					headers: { "content-type": "application/x-amz-json-1.0" },
+				},
+			);
+
+		await t.rejects(
+			client.getItem({
+				TableName: tableName,
+				Key: { id: { S: "123" } },
+			}),
+			{ message: '{"__type":"com.amazonaws.dynamodb.v20120810#SomeError","detail":"no message field here"}' },
+		);
+	});
+
+	t.test("error with invalid JSON on 200 response (body leak protection)", async (t) => {
+		const { mockPool, client } = t.context;
+
+		mockPool
+			.intercept({
+				path: "/",
+				method: "POST",
+				headers: {
+					"x-amz-target": "DynamoDB_20120810.GetItem",
+				},
+			})
+			.reply(200, "{invalid json", {
+				headers: { "content-type": "application/x-amz-json-1.0" },
+			});
+
+		await t.rejects(
+			client.getItem({
+				TableName: tableName,
+				Key: { id: { S: "123" } },
+			}),
+		);
+	});
+
 	t.test("TransactionCanceledException", async (t) => {
 		const { mockPool, client } = t.context;
 
