@@ -1,3 +1,10 @@
+# [1.1.0](https://github.com/fgiova/mini-dynamo-client/compare/1.0.0...1.1.0) (2026-03-21)
+
+
+### Features
+
+* enhance error handling and response parsing in DynamoDB client ([9cbf485](https://github.com/fgiova/mini-dynamo-client/commit/9cbf4859ae23126f1b4173d6d41855ba0d58e9f6))
+
 # 1.0.0 (2026-02-15)
 
 
